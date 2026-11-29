@@ -8,7 +8,7 @@ This repository documents a hands-on exploration of common web application vulne
 
 The project focuses on understanding how security vulnerabilities occur, how they can be identified through practical testing, and how different security controls affect application behavior.
 
-Each vulnerability is examined through practical testing, source code analysis, and security mitigation techniques.
+Each vulnerability is examined through practical testing, source code analysis, security level comparison, and mitigation techniques.
 
 This project is part of my self-directed learning journey in cybersecurity, with a particular focus on web application security and penetration testing fundamentals.
 
@@ -17,29 +17,47 @@ This project is part of my self-directed learning journey in cybersecurity, with
 The main objectives of this project are to:
 
 - Understand common web application vulnerabilities and their underlying causes.
-- Perform controlled security testing in a local lab environment.
-- Examine how different security configurations affect vulnerability exploitation.
+- Perform controlled security testing in a local Docker-based lab environment.
+- Examine how different security configurations affect vulnerability testing.
 - Analyze application source code to identify security weaknesses.
 - Understand security controls and their limitations.
 - Explore appropriate mitigation techniques to improve application security.
+- Document practical testing procedures and findings.
 
 ## 3. Lab Environment
 
-The testing environment consists of the following components:
+The testing environment is configured locally using Docker and Kali Linux.
 
 | Component | Description |
 |---|---|
 | Target Application | Damn Vulnerable Web Application (DVWA) |
+| Container Platform | Docker Desktop |
+| DVWA Image | `ghcr.io/digininja/dvwa:latest` |
+| Database | MariaDB 10 |
 | Attacker Environment | Kali Linux |
 | Virtualization | Oracle VirtualBox |
-| Web Server | Apache |
-| Database | MySQL / MariaDB |
+| Web Server | Apache (inside Docker container) |
 | Programming Language | PHP |
-| Testing Tools | Burp Suite Community Edition, Hydra, Browser Developer Tools, and other relevant tools |
+| Testing Tools | Burp Suite Community Edition, Firefox, Hydra, Browser Developer Tools, and other relevant tools |
 
-The environment is configured locally to provide a controlled space for security testing and experimentation.
+### Docker Configuration
 
-*Tools may vary depending on the vulnerability and testing requirements.*
+DVWA and its database run in separate Docker containers.
+
+| Container | Purpose |
+|---|---|
+| `dvwa-lab-dvwa-1` | DVWA web application |
+| `dvwa-lab-db-1` | MariaDB database |
+
+The DVWA application is accessed locally through:
+
+```text
+http://localhost:4280
+```
+
+Docker is used to simplify the lab setup and keep the target application isolated from the host environment.
+
+*Tools and configurations may vary depending on the vulnerability and testing requirements.*
 
 ## 4. Scope of Testing
 
@@ -75,29 +93,39 @@ Comparing these levels helps explain how application security changes when diffe
 
 ## 6. Testing and Documentation Methodology
 
-Each module follows a consistent testing and documentation approach.
+Each vulnerability module follows a consistent testing and documentation approach.
 
 ### 6.1 Vulnerability Overview
+
 An introduction to the vulnerability, including its definition, behavior, and potential security impact.
 
-### 6.2 Testing Process
-A description of the testing procedure, tools used, and relevant observations.
+### 6.2 Lab Setup
 
-### 6.3 Security Level Comparison
+A description of the required Docker containers, application configuration, and testing tools.
+
+### 6.3 Testing Process
+
+A step-by-step description of the testing procedure, relevant commands, tools, and observations.
+
+### 6.4 Security Level Comparison
+
 An examination of how the vulnerability behaves across Low, Medium, High, and Impossible security levels.
 
-### 6.4 Source Code Analysis
+### 6.5 Source Code Analysis
+
 An investigation of relevant application code to understand the root cause of the vulnerability and identify implemented security controls.
 
-### 6.5 Evidence Collection
-Screenshots documenting the testing environment, procedures, results, and relevant source code.
+### 6.6 Evidence Collection
 
-### 6.6 Security Mitigation
+Screenshots documenting the testing environment, procedures, results, HTTP requests, responses, and relevant source code.
+
+### 6.7 Security Mitigation
+
 Recommended security practices and techniques to prevent or reduce the risk of the identified vulnerability.
 
 ## 7. Repository Structure
 
-The repository is organized by vulnerability module, with a separate directory for testing evidence.
+The repository is organized by vulnerability module, with separate directories for testing evidence.
 
 ```text
 dvwa-security-exploration/
@@ -120,9 +148,23 @@ dvwa-security-exploration/
 │
 └── assets/
     └── screenshots/
+        ├── 01-brute-force/
+        ├── 02-command-injection/
+        ├── 03-csrf/
+        ├── 04-file-inclusion/
+        ├── 05-file-upload/
+        ├── 06-insecure-captcha/
+        ├── 07-sql-injection/
+        ├── 08-sql-injection-blind/
+        ├── 09-weak-session-ids/
+        ├── 10-xss-reflected/
+        ├── 11-xss-stored/
+        └── 12-xss-dom/
 ```
 
-Each vulnerability directory contains its own documentation. Testing evidence is stored separately under `assets/screenshots/`, organized by module and security level.
+Each vulnerability directory contains its own documentation, including testing procedures, observations, security level comparisons, and mitigation recommendations.
+
+Testing screenshots are stored separately under `assets/screenshots/` and organized by vulnerability module.
 
 ## 8. Learning Outcomes
 
@@ -130,6 +172,8 @@ Through this project, I aim to develop practical knowledge and skills in:
 
 - Identifying common web application vulnerabilities.
 - Understanding basic attack techniques and their underlying mechanisms.
+- Analyzing HTTP requests and responses.
+- Using Burp Suite for web application security testing.
 - Analyzing application behavior and source code.
 - Evaluating security controls across different configurations.
 - Understanding secure coding practices and vulnerability mitigation.
@@ -138,6 +182,8 @@ Through this project, I aim to develop practical knowledge and skills in:
 ## 9. Disclaimer
 
 All security testing activities documented in this repository are conducted within a controlled local lab environment using DVWA, an intentionally vulnerable application developed for educational purposes.
+
+The application runs in a local Docker-based environment for learning and experimentation.
 
 No third-party systems are tested without explicit authorization.
 
