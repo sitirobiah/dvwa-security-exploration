@@ -55,8 +55,10 @@ levels to compare how each protection mechanism changes the attack.
 
 ### Source Code Note
 The login query concatenates `$username` and `$password` directly, with
-no escaping, no attempt counter, and no delay between requests.
-
+no escaping, no attempt counter, and no delay between requests. This
+test targeted the `password` parameter only (with `username` fixed as
+`admin`), since the lack of any attempt limit means a single parameter
+is already enough to demonstrate the vulnerability.
 ---
 
 ## Medium
