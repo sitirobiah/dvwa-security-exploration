@@ -16,29 +16,35 @@ levels to compare how each protection mechanism changes the attack.
 1. Log in once manually with a random username and password to observe
    the request structure. Note that the login form uses the GET method,
    so the username and password appear directly in the URL.
-   📸 `assets/screenshots/01-brute-force/01-low/01-manual-login-url.png`
+
+   ![Manual login request showing GET parameters](../assets/screenshots/01-brute-force/01-low/01-manual-login-url.png)
 
 2. Turn on Burp Suite as a proxy and route the browser traffic through
    it. Perform one login attempt and capture the request in
    **Proxy > HTTP history**.
-   📸 `assets/screenshots/01-brute-force/01-low/02-burp-proxy-capture.png`
+
+   ![Burp proxy capturing the login request](../assets/screenshots/01-brute-force/01-low/02-burp-proxy-capture.png)
 
 3. Send the captured request to **Intruder**, then mark the `password`
    parameter as the payload position (Sniper attack type).
-   📸 `assets/screenshots/01-brute-force/01-low/03-intruder-positions.png`
+
+   ![Intruder payload position set on the password parameter](../assets/screenshots/01-brute-force/01-low/03-intruder-positions.png)
 
 4. Load a password wordlist under the **Payloads** tab, then start the
    attack.
-   📸 `assets/screenshots/01-brute-force/01-low/04-intruder-payloads.png`
+
+   ![Intruder payloads tab with wordlist loaded](../assets/screenshots/01-brute-force/01-low/04-intruder-payloads.png)
 
 5. Review the attack results. Sort by the **Length** column: most
    failed attempts return the same response length, while the correct
    password returns a different length because the login succeeds.
-   📸 `assets/screenshots/01-brute-force/01-low/05-intruder-results.png`
+
+   ![Intruder attack results sorted by response length](../assets/screenshots/01-brute-force/01-low/05-intruder-results.png)
 
 6. Confirm the finding by logging in manually with the discovered
    credentials.
-   📸 `assets/screenshots/01-brute-force/01-low/06-successful-login.png`
+
+   ![Successful login using the discovered password](../assets/screenshots/01-brute-force/01-low/06-successful-login.png)
 
 ### Test Results
 - The application accepted an unlimited number of login attempts with
@@ -65,20 +71,24 @@ force — it only slows it down.
 
 1. Switch the DVWA security level to Medium and repeat the same Intruder
    attack from Low.
-   📸 `assets/screenshots/01-brute-force/02-medium/01-set-security-medium.png`
+
+   ![DVWA security level set to Medium](../assets/screenshots/01-brute-force/02-medium/01-set-security-medium.png)
 
 2. Start the attack and observe the time per request. Each failed
    attempt now takes about 2 seconds longer than in Low.
-   📸 `assets/screenshots/01-brute-force/02-medium/02-intruder-delay.png`
+
+   ![Intruder attack showing the 2-second delay per request](../assets/screenshots/01-brute-force/02-medium/02-intruder-delay.png)
 
 3. Reduce the number of concurrent threads in Intruder (or accept the
    slower speed) and let the attack run until the correct password is
    found, identified the same way as before — a different response
    length.
-   📸 `assets/screenshots/01-brute-force/02-medium/03-intruder-results.png`
+
+   ![Intruder results for the Medium level attack](../assets/screenshots/01-brute-force/02-medium/03-intruder-results.png)
 
 4. Confirm login with the discovered credentials.
-   📸 `assets/screenshots/01-brute-force/02-medium/04-successful-login.png`
+
+   ![Successful login at Medium level](../assets/screenshots/01-brute-force/02-medium/04-successful-login.png)
 
 ### Test Results
 - The attack still succeeded; the only difference was the time required.
@@ -106,26 +116,31 @@ every time the login page is loaded.
 
 1. Switch the DVWA security level to High and inspect the login page
    source to locate the hidden `user_token` field.
-   📸 `assets/screenshots/01-brute-force/03-high/01-view-source-token.png`
+
+   ![Page source showing the hidden user_token field](../assets/screenshots/01-brute-force/03-high/01-view-source-token.png)
 
 2. Capture one login request in Burp and confirm that submitting it
    again unmodified fails, because the token has already expired after
    the page reload.
-   📸 `assets/screenshots/01-brute-force/03-high/02-token-replay-fail.png`
+
+   ![Replayed request failing due to an expired token](../assets/screenshots/01-brute-force/03-high/02-token-replay-fail.png)
 
 3. In Burp, go to **Project options > Sessions** and create a session
    handling rule that fetches a fresh `user_token` from the login page
    before each request, then updates the request parameter
    automatically.
-   📸 `assets/screenshots/01-brute-force/03-high/03-session-handling-rule.png`
+
+   ![Burp session handling rule refreshing the token](../assets/screenshots/01-brute-force/03-high/03-session-handling-rule.png)
 
 4. Re-run the Intruder attack with this session rule enabled, so each
    attempt uses a valid, freshly fetched token.
-   📸 `assets/screenshots/01-brute-force/03-high/04-intruder-with-token.png`
+
+   ![Intruder attack running with the session handling rule active](../assets/screenshots/01-brute-force/03-high/04-intruder-with-token.png)
 
 5. Review the results the same way as before (response length) to find
    the correct password.
-   📸 `assets/screenshots/01-brute-force/03-high/05-intruder-results.png`
+
+   ![Intruder results for the High level attack](../assets/screenshots/01-brute-force/03-high/05-intruder-results.png)
 
 ### Test Results
 - A direct replay attack without handling the token failed completely.
@@ -153,18 +168,20 @@ The Impossible level combines several controls:
   database per user, and after a set number of failures the account is
   locked out for a period of time, regardless of CSRF token handling.
 
-📸 `assets/screenshots/01-brute-force/04-impossible/01-view-source-lockout.png`
+![Source code showing the account lockout logic](../assets/screenshots/01-brute-force/04-impossible/01-view-source-lockout.png)
 
 ### Testing Steps
 
 1. Attempt the same Intruder attack with the token-handling rule from
    High.
-   📸 `assets/screenshots/01-brute-force/04-impossible/02-intruder-attempt.png`
+
+   ![Intruder attack attempted against the Impossible level](../assets/screenshots/01-brute-force/04-impossible/02-intruder-attempt.png)
 
 2. Observe that after a small number of failed attempts, the
    application responds with a lockout message instead of a normal
    failed-login response, even for a request with a valid token.
-   📸 `assets/screenshots/01-brute-force/04-impossible/03-lockout-message.png`
+
+   ![Account lockout message after repeated failed attempts](../assets/screenshots/01-brute-force/04-impossible/03-lockout-message.png)
 
 ### Test Results
 - The attack was stopped early by the account lockout mechanism.
